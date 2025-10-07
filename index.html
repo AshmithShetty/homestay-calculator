@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homestay Price Calculator</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-color: #1e1e1e;
+            --text-color: #e0e0e0;
+            --primary-color: #007bff;
+            --label-color: #a0a0a0;
+            --border-color: #333;
+            --highlight-yellow: #f0c400;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin: 0;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-size: 1.1em;
+            color: var(--label-color);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 5px 15px;
+        }
+        
+        .currency-symbol {
+            font-size: 1.5em;
+            margin-right: 10px;
+            color: var(--label-color);
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px 0;
+            font-size: 1.5em;
+            border: none;
+            background: none;
+            color: var(--text-color);
+            outline: none;
+        }
+        
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        #calculateBtn {
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #calculateBtn:hover {
+            background-color: #0056b3;
+        }
+
+        #resultsContainer {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .company-card {
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .company-card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result-item-label {
+            display: block;
+            color: var(--label-color);
+            margin-bottom: 5px;
+        }
+
+        .result-item-value {
+            font-size: 1.6em;
+            font-weight: bold;
+        }
+
+        .base-price-highlight {
+            color: var(--highlight-yellow);
+        }
+        
+        #booking-title { color: #003580; }
+        .mmt-make { color: #d90000; }
+        .mmt-trip { color: #005E7C; }
+        #airbnb-title { color: #FF5A5F; }
+        
+        #mmtDiscountInputWrapper {
+            margin-top: 20px;
+        }
+
+        #mmtDiscountInput {
+            padding: 10px 0;
+            font-size: 1.2em;
+        }
+
+        .breakdown-btn {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-size: 0.9em;
+        }
+        
+        .breakdown-details {
+            display: none;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.95em;
+            color: var(--label-color);
+        }
+        
+        .breakdown-details.visible {
+            display: block;
+        }
+
+        .breakdown-details h4 {
+            color: var(--text-color);
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        
+        .breakdown-details p {
+            margin: 5px 0 15px 0;
+            line-height: 1.6;
+        }
+
+        .breakdown-details .formula {
+            font-family: monospace;
+            background-color: var(--bg-color);
+            padding: 8px;
+            border-radius: 4px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Homestay Price Calculator</h1>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <label for="earningInput">Enter the final amount you want to earn:</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" id="earningInput" placeholder="e.g., 1000" inputmode="decimal">
+                </div>
+                <button id="calculateBtn">Calculate Prices</button>
+            </div>
+
+            <div id="resultsContainer">
+                
+                <div class="company-card">
+                    <h2 id="booking-title">Booking.com</h2>
+                    <div class="result-item">
+                        <span class="result-item-label">You should set base price:</span>
+                        <span class="result-item-value base-price-highlight" id="bookingBasePrice"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-item-label">Customer Will Pay (Total):</span>
+                        <span class="result-item-value" id="bookingCustomerPrice"></span>
+                    </div>
+                    <button class="breakdown-btn">Show breakdown</button>
+                    <div class="breakdown-details" id="bookingBreakdown">
+                        <h4>Base Price Calculation</h4>
+                        <p>Your earning is 85% of the Base Price (100% - 15% commission). To find the Base Price, we reverse this.</p>
+                        <p class="formula"><span id="b-earn-1"></span> / 0.85 = <span id="b-base-1"></span></p>
+                        <h4>Customer Payment Calculation</h4>
+                        <p>The customer pays your Base Price plus a 5% GST.</p>
+                        <p class="formula"><span id="b-base-2"></span> + (<span id="b-base-3"></span> * 0.05) = <span id="b-cust-1"></span></p>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <h2><span class="mmt-make">MakeMy</span><span class="mmt-trip">Trip</span></h2>
+                    <div class="result-item">
+                        <span class="result-item-label">You should set base price:</span>
+                        <span class="result-item-value base-price-highlight" id="mmtBasePrice"></span>
+                    </div>
+                     <div class="result-item" id="mmtDiscountInputWrapper">
+                        <label for="mmtDiscountInput">Enter MMT Discount %:</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">%</span>
+                            <input type="number" id="mmtDiscountInput" placeholder="e.g., 12" value="0" inputmode="decimal">
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-item-label">Final Customer Payment:</span>
+                        <span class="result-item-value" id="mmtCustomerPrice"></span>
+                    </div>
+                    <button class="breakdown-btn">Show breakdown</button>
+                    <div class="breakdown-details" id="mmtBreakdown">
+                         <h4>Base Price Calculation</h4>
+                        <p>Your earning is ~78.66% of the Base Price (after 18% commission, 18% GST on commission, and 0.1% TCS). We reverse this to find the Base Price.</p>
+                        <p class="formula"><span id="m-earn-1"></span> / 0.7866 = <span id="m-base-1"></span></p>
+                        <h4>Customer Payment Calculation</h4>
+                        <p>The customer pays your Base Price, minus the MMT Discount, plus 10% Taxes & Fees (calculated on the original Base Price).</p>
+                        <p class="formula">(<span id="m-base-2"></span> - <span id="m-disc-1"></span>) + (<span id="m-base-3"></span> * 0.10) = <span id="m-cust-1"></span></p>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <h2 id="airbnb-title">Airbnb</h2>
+                    <div class="result-item">
+                        <span class="result-item-label">You should set base price:</span>
+                        <span class="result-item-value base-price-highlight" id="airbnbBasePrice"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-item-label">Customer Will Pay (Total):</span>
+                        <span class="result-item-value" id="airbnbCustomerPrice"></span>
+                    </div>
+                    <button class="breakdown-btn">Show breakdown</button>
+                    <div class="breakdown-details" id="airbnbBreakdown">
+                        <h4>Base Price Calculation</h4>
+                        <p>Your earning is 97% of the Base Price (100% - 3% host fee). To find the Base Price, we reverse this.</p>
+                        <p class="formula"><span id="a-earn-1"></span> / 0.97 = <span id="a-base-1"></span></p>
+                        <h4>Customer Payment Calculation</h4>
+                        <p>The customer pays your Base Price plus a ~14.12% Guest Service Fee and a 5% Tax.</p>
+                        <p class="formula"><span id="a-base-2"></span> + (<span id="a-base-3"></span> * 0.1412) + (<span id="a-base-4"></span> * 0.05) = <span id="a-cust-1"></span></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const earningInput = document.getElementById('earningInput');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        
+        const bookingBasePriceEl = document.getElementById('bookingBasePrice');
+        const bookingCustomerPriceEl = document.getElementById('bookingCustomerPrice');
+
+        const mmtBasePriceEl = document.getElementById('mmtBasePrice');
+        const mmtDiscountInput = document.getElementById('mmtDiscountInput');
+        const mmtCustomerPriceEl = document.getElementById('mmtCustomerPrice');
+        
+        const airbnbBasePriceEl = document.getElementById('airbnbBasePrice');
+        const airbnbCustomerPriceEl = document.getElementById('airbnbCustomerPrice');
+        
+        const breakdownBtns = document.querySelectorAll('.breakdown-btn');
+        const breakdownDetails = document.querySelectorAll('.breakdown-details');
+
+        let mmtBasePriceForDiscount = 0;
+
+        const formatAsCurrency = (num) => '₹ ' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const updateMmtCustomerPrice = () => {
+            const discountPercent = parseFloat(mmtDiscountInput.value) || 0;
+            const discountAmount = mmtBasePriceForDiscount * (discountPercent / 100);
+            const taxesAndFees = mmtBasePriceForDiscount * 0.10;
+            const finalCustomerPrice = (mmtBasePriceForDiscount - discountAmount) + taxesAndFees;
+            
+            mmtCustomerPriceEl.textContent = formatAsCurrency(finalCustomerPrice);
+            
+            document.getElementById('m-base-2').textContent = formatAsCurrency(mmtBasePriceForDiscount);
+            document.getElementById('m-disc-1').textContent = formatAsCurrency(discountAmount);
+            document.getElementById('m-base-3').textContent = formatAsCurrency(mmtBasePriceForDiscount);
+            document.getElementById('m-cust-1').textContent = formatAsCurrency(finalCustomerPrice);
+        };
+
+        const calculatePrices = () => {
+            const desiredEarning = parseFloat(earningInput.value);
+
+            if (isNaN(desiredEarning) || desiredEarning <= 0) {
+                alert('Please enter a valid amount you want to earn.');
+                return;
+            }
+
+            breakdownDetails.forEach(el => el.classList.remove('visible'));
+            breakdownBtns.forEach(btn => btn.textContent = 'Show breakdown');
+
+            const bookingBasePrice = desiredEarning / 0.85;
+            const bookingCustomerPrice = bookingBasePrice * 1.05;
+
+            const mmtBasePrice = desiredEarning / 0.7866;
+            mmtBasePriceForDiscount = mmtBasePrice; 
+            
+            const airbnbBasePrice = desiredEarning / 0.97;
+            const airbnbCustomerPrice = airbnbBasePrice * 1.1912;
+
+            bookingBasePriceEl.textContent = formatAsCurrency(bookingBasePrice);
+            bookingCustomerPriceEl.textContent = formatAsCurrency(bookingCustomerPrice);
+
+            mmtBasePriceEl.textContent = formatAsCurrency(mmtBasePrice);
+            mmtDiscountInput.value = '0'; 
+            updateMmtCustomerPrice();
+
+            airbnbBasePriceEl.textContent = formatAsCurrency(airbnbBasePrice);
+            airbnbCustomerPriceEl.textContent = formatAsCurrency(airbnbCustomerPrice);
+            
+            document.getElementById('b-earn-1').textContent = formatAsCurrency(desiredEarning);
+            document.getElementById('b-base-1').textContent = formatAsCurrency(bookingBasePrice);
+            document.getElementById('b-base-2').textContent = formatAsCurrency(bookingBasePrice);
+            document.getElementById('b-base-3').textContent = formatAsCurrency(bookingBasePrice);
+            document.getElementById('b-cust-1').textContent = formatAsCurrency(bookingCustomerPrice);
+            
+            document.getElementById('m-earn-1').textContent = formatAsCurrency(desiredEarning);
+            document.getElementById('m-base-1').textContent = formatAsCurrency(mmtBasePrice);
+            
+            document.getElementById('a-earn-1').textContent = formatAsCurrency(desiredEarning);
+            document.getElementById('a-base-1').textContent = formatAsCurrency(airbnbBasePrice);
+            document.getElementById('a-base-2').textContent = formatAsCurrency(airbnbBasePrice);
+            document.getElementById('a-base-3').textContent = formatAsCurrency(airbnbBasePrice);
+            document.getElementById('a-base-4').textContent = formatAsCurrency(airbnbBasePrice);
+            document.getElementById('a-cust-1').textContent = formatAsCurrency(airbnbCustomerPrice);
+
+            resultsContainer.style.display = 'flex';
+        };
+
+        calculateBtn.addEventListener('click', calculatePrices);
+        earningInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                calculatePrices();
+            }
+        });
+        mmtDiscountInput.addEventListener('input', updateMmtCustomerPrice);
+        
+        breakdownBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const details = btn.nextElementSibling;
+                details.classList.toggle('visible');
+                btn.textContent = details.classList.contains('visible') ? 'Hide breakdown' : 'Show breakdown';
+            });
+        });
+    </script>
+
+</body>
+</html>
