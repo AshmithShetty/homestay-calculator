@@ -241,8 +241,8 @@
                         <p>Your earning is 85% of the Base Price (100% - 15% commission). To find the Base Price, we reverse this.</p>
                         <p class="formula"><span id="b-earn-1"></span> / 0.85 = <span id="b-base-1"></span></p>
                         <h4>Customer Payment Calculation</h4>
-                        <p>The customer pays your Base Price plus a 5% GST.</p>
-                        <p class="formula"><span id="b-base-2"></span> + (<span id="b-base-3"></span> * 0.05) = <span id="b-cust-1"></span></p>
+                        <p>GST rate applied: <strong id="b-gst-rate"></strong> (since Base Price is <span id="b-gst-condition"></span> ₹7,500)</p>
+                        <p class="formula"><span id="b-base-2"></span> + (<span id="b-base-3"></span> * <span id="b-gst-multiplier"></span>) = <span id="b-cust-1"></span></p>
                     </div>
                 </div>
 
@@ -287,8 +287,8 @@
                     <button class="breakdown-btn">Show breakdown</button>
                     <div class="breakdown-details" id="airbnbBreakdown">
                         <h4>Base Price Calculation</h4>
-                        <p>Your earning is 97% of the Base Price (100% - 3% host fee). To find the Base Price, we reverse this.</p>
-                        <p class="formula"><span id="a-earn-1"></span> / 0.97 = <span id="a-base-1"></span></p>
+                        <p>Your earning is 92% of the Base Price (100% - 3% host fee - 5% tax). To find the Base Price, we reverse this.</p>
+                        <p class="formula"><span id="a-earn-1"></span> / 0.92 = <span id="a-base-1"></span></p>
                         <h4>Customer Payment Calculation</h4>
                         <p>The customer pays your Base Price plus a ~14.12% Guest Service Fee and a 5% Tax.</p>
                         <p class="formula"><span id="a-base-2"></span> + (<span id="a-base-3"></span> * 0.1412) + (<span id="a-base-4"></span> * 0.05) = <span id="a-cust-1"></span></p>
@@ -346,12 +346,23 @@
             breakdownBtns.forEach(btn => btn.textContent = 'Show breakdown');
 
             const bookingBasePrice = desiredEarning / 0.85;
-            const bookingCustomerPrice = bookingBasePrice * 1.05;
+            let bookingCustomerPrice;
+            let bookingGstRate;
+            let bookingConditionText;
+
+            if (bookingBasePrice <= 7500) {
+                bookingGstRate = 0.05;
+                bookingConditionText = "less than or equal to";
+            } else {
+                bookingGstRate = 0.18;
+                bookingConditionText = "greater than";
+            }
+            bookingCustomerPrice = bookingBasePrice * (1 + bookingGstRate);
 
             const mmtBasePrice = desiredEarning / 0.7866;
             mmtBasePriceForDiscount = mmtBasePrice; 
             
-            const airbnbBasePrice = desiredEarning / 0.97;
+            const airbnbBasePrice = desiredEarning / 0.92; // UPDATED from 0.97
             const airbnbCustomerPrice = airbnbBasePrice * 1.1912;
 
             bookingBasePriceEl.textContent = formatAsCurrency(bookingBasePrice);
@@ -366,8 +377,11 @@
             
             document.getElementById('b-earn-1').textContent = formatAsCurrency(desiredEarning);
             document.getElementById('b-base-1').textContent = formatAsCurrency(bookingBasePrice);
+            document.getElementById('b-gst-rate').textContent = (bookingGstRate * 100) + '%';
+            document.getElementById('b-gst-condition').textContent = bookingConditionText;
             document.getElementById('b-base-2').textContent = formatAsCurrency(bookingBasePrice);
             document.getElementById('b-base-3').textContent = formatAsCurrency(bookingBasePrice);
+            document.getElementById('b-gst-multiplier').textContent = bookingGstRate;
             document.getElementById('b-cust-1').textContent = formatAsCurrency(bookingCustomerPrice);
             
             document.getElementById('m-earn-1').textContent = formatAsCurrency(desiredEarning);
